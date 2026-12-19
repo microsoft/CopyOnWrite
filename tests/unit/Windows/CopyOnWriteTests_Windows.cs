@@ -501,7 +501,7 @@ public sealed class CopyOnWriteTests_Windows
         string sourceFilePath = Path.Combine(refsRoot, "source_" + nameof(CloneFileMissingSourceFileInExistingDir));
         string destFilePath = Path.Combine(refsRoot, nameof(CloneFileMissingSourceFileInExistingDir));
         ICopyOnWriteFilesystem cow = CopyOnWriteFilesystemFactory.GetInstance();
-        Assert.ThrowsException<FileNotFoundException>(() => cow.CloneFile(sourceFilePath, destFilePath, cloneFlags));
+        Assert.ThrowsExactly<FileNotFoundException>(() => cow.CloneFile(sourceFilePath, destFilePath, cloneFlags));
     }
 
     private static void CloneFileMissingSourceDir(string refsRoot, CloneFlags cloneFlags)
@@ -509,14 +509,14 @@ public sealed class CopyOnWriteTests_Windows
         string sourceFilePath = Path.Combine(refsRoot, "missingDir", "source_" + nameof(CloneFileMissingSourceDir));
         string destFilePath = Path.Combine(refsRoot, nameof(CloneFileMissingSourceDir));
         ICopyOnWriteFilesystem cow = CopyOnWriteFilesystemFactory.GetInstance();
-        Assert.ThrowsException<DirectoryNotFoundException>(() => cow.CloneFile(sourceFilePath, destFilePath, cloneFlags));
+        Assert.ThrowsExactly<DirectoryNotFoundException>(() => cow.CloneFile(sourceFilePath, destFilePath, cloneFlags));
     }
 
     private static void CloneFileSourceIsDir(string refsRoot, CloneFlags cloneFlags)
     {
         string destFilePath = Path.Combine(refsRoot, nameof(CloneFileSourceIsDir));
         ICopyOnWriteFilesystem cow = CopyOnWriteFilesystemFactory.GetInstance();
-        Assert.ThrowsException<UnauthorizedAccessException>(() => cow.CloneFile(refsRoot, destFilePath, cloneFlags));
+        Assert.ThrowsExactly<UnauthorizedAccessException>(() => cow.CloneFile(refsRoot, destFilePath, cloneFlags));
     }
 
     private static void CloneFileDestinationIsDir(string refsRoot, CloneFlags cloneFlags)
@@ -524,7 +524,7 @@ public sealed class CopyOnWriteTests_Windows
         string sourceFilePath = Path.Combine(refsRoot, "source_" + nameof(CloneFileDestinationIsDir));
         File.WriteAllText(sourceFilePath, "ABC");
         ICopyOnWriteFilesystem cow = CopyOnWriteFilesystemFactory.GetInstance();
-        Assert.ThrowsException<UnauthorizedAccessException>(() => cow.CloneFile(sourceFilePath, refsRoot, cloneFlags));
+        Assert.ThrowsExactly<UnauthorizedAccessException>(() => cow.CloneFile(sourceFilePath, refsRoot, cloneFlags));
     }
 
     private static async Task CloneFileExceedReFsLimitAsync(string refsRoot, CloneFlags cloneFlags)
@@ -545,7 +545,7 @@ public sealed class CopyOnWriteTests_Windows
         // Windows appears to be lazy in its accounting for clones: Sometimes we get unexpected success adding an additional clone.
         // Try a few times to exceed the limit.
         int iter = cow.MaxClonesPerFile;
-        Assert.ThrowsException<MaxCloneFileLinksExceededException>(() =>
+        Assert.ThrowsExactly<MaxCloneFileLinksExceededException>(() =>
         {
             while (true)
             {
@@ -586,7 +586,7 @@ public sealed class CopyOnWriteTests_Windows
                     {
                         throw new AssertFailedException($"{testPath} file {i} parallelism {parallelism} CloneFlags {cloneFlags}", ex);
                     }
-                    Assert.AreEqual(content, File.ReadAllText(testPath), "{0} file {1} parallelism {2} CloneFlags {3}", testPath, i, parallelism, cloneFlags);
+                    Assert.AreEqual(content, File.ReadAllText(testPath), $"{testPath} file {i} parallelism {parallelism} CloneFlags {cloneFlags}");
                 });
             }
 
